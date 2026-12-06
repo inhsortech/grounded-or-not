@@ -24,6 +24,29 @@ class CheckerTests(unittest.TestCase):
                     for claim, verdict, evidence in rows
                 ])
 
+    def test_return_window_pairs(self):
+        policy = "Returns are accepted within 30 days of delivery."
+        paraphrase = "Customers have 30 days after delivery to make a return."
+        cases = [
+            (policy, paraphrase, True),
+            (paraphrase, policy, True),
+            (policy, "You have thirty days after delivery to make a return.", True),
+            ("Returns are accepted within 14 days of purchase.",
+             "You have 14 days after purchase to make a return.", True),
+            (policy, "Returns are accepted within a month of delivery.", False),
+            (policy, "Customers have 31 days after delivery to make a return.", False),
+            (policy, "Customers have 30 days after purchase to make a return.", False),
+            (policy, "Customers have 30 business days after delivery to make a return.", False),
+            (policy, "Customers do not have 30 days after delivery to make a return.", False),
+            ("Returns are accepted within 30 days of delivery for unopened items.", paraphrase, False),
+        ]
+        for reference, answer, supported in cases:
+            with self.subTest(reference=reference, answer=answer):
+                self.assertEqual(check_claims(reference, answer), [dict(
+                    claim=answer, verdict="supported" if supported else "unsupported",
+                    evidence=reference if supported else None,
+                )])
+
     def test_file_cli(self):
         with tempfile.TemporaryDirectory() as directory:
             policy = Path(directory, "policy.txt")

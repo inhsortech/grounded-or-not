@@ -11,7 +11,7 @@ POLICY = (
     "Return shipping is free for damaged items."
 )
 EXAMPLES = {
-    "supported": "Returns are accepted within thirty days of delivery.",
+    "supported": "Customers have thirty days after delivery to make a return.",
     "unsupported": "Returns are accepted within 60 days of delivery.",
     "mixed": "Returns are accepted within 30 days of delivery, and return shipping is free.",
 }
@@ -47,7 +47,15 @@ def normalized(text):
     # Normalize presentation while keeping internal punctuation such as price
     # decimals, percent signs, and minus signs meaningful.
     text = " ".join(text.casefold().split()).removesuffix(".")
-    return re.sub(r"\bthirty days\b", "30 days", text)
+    text = re.sub(r"\bthirty days\b", "30 days", text)
+    # Rewrite whole claims only, so qualifiers cannot disappear in the match.
+    window = re.fullmatch(
+        r"(?:customers|you) have (\d+) days after (delivery|purchase) to make a return", text
+    )
+    if window:
+        days, start = window.groups()
+        return f"returns are accepted within {days} days of {start}"
+    return text
 
 
 def check_claims(reference, answer):

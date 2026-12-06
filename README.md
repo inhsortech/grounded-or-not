@@ -26,14 +26,16 @@ The checker splits text at sentence endings and semicolons. In an answer, it als
 
 A claim earns `supported` when the whole claim matches a policy statement after folding case, collapsing whitespace, dropping a final period, and treating “thirty days” as “30 days.” Internal punctuation, negation, and other quantities participate in the match. `unsupported` means the checker could not establish support. This includes both missing evidence and contradictions.
 
+For return windows, “Customers have 30 days after delivery to make a return” also matches “Returns are accepted within 30 days of delivery.” The rule keeps the number of days and the starting event. A calendar month can vary in length, so “within a month” still receives `unsupported` against the 30-day policy.
+
 ## Check the results
 
 ```sh
 python -m unittest
 ```
 
-The tests check verdicts, quoted evidence, and claim order for the three examples. A separate test exercises the file CLI and checks that it distinguishes $1.50 from $150.
+The tests check verdicts, quoted evidence, and claim order for the three examples. Ten labeled return-window pairs cover equivalent wording and changes to the deadline, starting event, unit, polarity, or item condition. A separate test exercises the file CLI and checks that it distinguishes $1.50 from $150.
 
 ## Where it falls short
 
-“Customers have 30 days after delivery to make a return” is a reasonable paraphrase of the demo policy, but the checker misses it. Clause splitting is also heuristic, and the checker cannot reconcile later exceptions across sentences. With more time, I would build a labeled set of paraphrases paired with near misses, then use it to broaden matching and measure false support.
+The return-window rule covers a few common phrasings. “The return period lasts 30 days from delivery” still gets `unsupported`. Clause splitting is also heuristic, and the checker cannot reconcile later exceptions across sentences. With more time, I would evaluate the rules on independently written claims from a second policy.
